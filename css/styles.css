@@ -1,7 +1,7 @@
 :root {
   color-scheme: light dark;
   --bg: #e9ecef; --panel: #fbfcfd; --ink: #1b2026; --soft: #56606b; --line: #cdd4da; --field: #e1e6ea;
-  --main: #1f4fa3; --on-main: #fff; --steel: #8d98a3;
+  --main: #1f4fa3; --on-main: #fff; --steel: #8d98a3; --limb: #77838f;
   --up: #1c6b40; --down: #a13328;
   --p45: #2559b5; --p35: #e2b21c; --p25: #2c8a55; --p10: #f4f5f6; --p5: #c43f33; --p2: #59636e;
   --num: "Avenir Next Condensed", "Roboto Condensed", Bahnschrift, "Arial Narrow", system-ui, sans-serif;
@@ -9,7 +9,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #1b2026; --panel: #252b33; --ink: #eef1f4; --soft: #a7b1bb; --line: #3b444e; --field: #313943;
-    --main: #8db4f5; --on-main: #10203a; --steel: #7d8893; --up: #7bd3a0; --down: #f39b8f;
+    --main: #8db4f5; --on-main: #10203a; --steel: #7d8893; --limb: #98a4b0; --up: #7bd3a0; --down: #f39b8f;
   }
 }
 * { box-sizing: border-box; }
@@ -97,3 +97,35 @@ details summary { cursor: pointer; padding: .75rem 0; font-weight: 600; }
 .timer div { max-width: 40rem; margin: auto; padding: .5rem 1rem; display: flex; align-items: center; gap: .5rem; }
 .timer strong { flex: 1; font: 700 2rem/1 var(--num); font-variant-numeric: tabular-nums; }
 .timer button { background: transparent; box-shadow: inset 0 0 0 1px currentColor; }
+
+.guide { background: var(--panel); border-radius: .75rem; padding: 1rem; margin: 1rem 0; }
+.figure { display: block; width: 100%; height: auto; }
+.figure text { font: 600 17px var(--num); text-anchor: middle; fill: var(--ink); }
+.figure path, .figure polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.figure .floor { stroke: var(--steel); stroke-width: 2; }
+.figure .rail { stroke: var(--steel); stroke-width: 4; opacity: .55; }
+.figure .post { fill: var(--steel); opacity: .55; }
+.figure .post-line { stroke: var(--steel); stroke-width: 5; }
+.figure .pad { stroke: var(--soft); stroke-width: 8; }
+.figure .wedge { fill: var(--soft); }
+.figure .pulley { fill: var(--p35); }
+.figure .cable { stroke: var(--ink); stroke-width: 2; }
+.figure .leg { stroke: var(--limb); stroke-width: 11; }
+.figure .far { opacity: .6; }
+.figure .torso { stroke: var(--limb); stroke-width: 18; }
+.figure .torso-front { fill: var(--limb); stroke: var(--limb); stroke-width: 9; }
+.figure .head { fill: var(--limb); }
+.figure .arm { stroke: var(--main); stroke-width: 9; }
+.figure .disc { fill: var(--p45); fill-opacity: .3; stroke: var(--p45); stroke-width: 2; }
+.figure .bar-line { stroke: var(--steel); stroke-width: 5; }
+.figure .grip { fill: var(--ink); }
+.figure .stop { stroke: var(--p5); stroke-width: 5; }
+.key { display: flex; align-items: center; gap: .5rem; margin: .25rem 0 0; }
+.key i { width: 1.25rem; height: .3rem; border-radius: .2rem; background: var(--p5); }
+dl { margin: .75rem 0 0; }
+dl div { display: grid; grid-template-columns: 5.5rem 1fr; gap: .5rem; padding: .375rem 0; }
+dt { font-weight: 600; }
+dd { margin: 0; }
+.list details summary { padding: 0; list-style: none; display: block; font-weight: 400; }
+.list summary::-webkit-details-marker { display: none; }
+.how { color: var(--main); font-weight: 600; font-size: .9375rem; }

@@ -3,6 +3,7 @@ import {
   testExercise, getDays, platesFor, loadsFor, neighbour, estimateMax, nextTest,
   prescribe, progress, warmups,
 } from './program.js';
+import { guide } from './guide.js';
 
 const KEY = 'smith-coach';
 const $ = (sel) => document.querySelector(sel);
@@ -101,7 +102,7 @@ function save() {
 /* ---------- shared pieces ---------- */
 
 const baselineDone = () => TESTS.every((t) => state.maxes[t]);
-const loadsOf = (id) => loadsFor(EXERCISES[id].kind, state.settings);
+const loadsOf = (id) => loadsFor(EXERCISES[id].kind, state.settings, EXERCISES[id].both);
 const dateText = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 
 function loadNote(id, w) {
@@ -223,6 +224,7 @@ function testScreen() {
   }
   return `${head}
     <div class="lift">${loadPanel(id, t.w, 'test-load')}</div>
+    ${guide(id, ex.name)}
     <p><strong>Do 5 reps</strong>${t.sets.length ? ' after resting 2 to 3 minutes.' : ', then say how it felt.'}</p>
     <div class="choices two">
       <button id="feel-easy" data-act="feel" data-v="easy">Easy<br><span class="small">5 or more left</span></button>
@@ -232,7 +234,7 @@ function testScreen() {
     </div>
     ${t.short ? `<fieldset><legend>How many full reps?</legend><div class="days">
       ${[0, 1, 2, 3, 4].map((r) => `<button id="short-${r}" data-act="short" data-v="${r}">${r}</button>`).join('')}</div></fieldset>` : ''}
-    <h2>How to do it</h2>${cues(id)}
+    <h2>Form tips</h2>${cues(id)}
     ${t.sets.length ? `<h2>Sets so far</h2><ul class="list">${t.sets.map((x) => `<li class="between"><span>${x.reps} reps</span><span class="weight">${x.w} lb</span></li>`).join('')}</ul>` : ''}
     <div class="actions">${t.sets.length ? '<button data-act="test-undo">Undo last set</button>' : ''}
     <button class="link" data-act="test-quit">Leave this test</button></div>`;
@@ -248,8 +250,9 @@ function todayScreen() {
     ${plan.deload ? `<p class="note small">Every ${DELOAD_EVERY}th week uses less weight and fewer sets so you can recover. Your normal weights come back next week.</p>` : ''}
     <ul class="list">${plan.items.map((i) => {
       const ex = EXERCISES[i.id];
-      return `<li class="between"><div><h3>${ex.name}</h3><span class="soft">${i.sets} sets of ${i.lo} to ${i.hi}${ex.each ? `, ${ex.each}` : ''}</span></div>
-        <span class="weight">${i.w} lb</span></li>`;
+      return `<li><details><summary><div class="between"><h3>${ex.name}</h3><span class="weight">${i.w} lb</span></div>
+        <div class="between"><span class="soft">${i.sets} sets of ${i.lo} to ${i.hi}${ex.each ? `, ${ex.each}` : ''}</span><span class="how">See setup</span></div></summary>
+        ${guide(i.id, ex.name)}${cues(i.id)}</details></li>`;
     }).join('')}</ul>
     <div class="actions"><button class="main" data-act="start">Start workout</button></div>`;
 }
@@ -266,6 +269,7 @@ function workoutScreen() {
     <h1 tabindex="-1" id="lift-title">${ex.name}</h1>
     <div class="dots" aria-hidden="true">${a.items.map((i, n) => `<i class="${n <= a.at ? 'on' : ''}"></i>`).join('')}</div>
     <div class="lift">${loadPanel(item.id, item.w, 'load')}</div>
+    ${guide(item.id, ex.name)}
     ${item.isNew ? `<p class="note small">First time at this lift, so the weight is ${ex.kind === 'cable' ? 'a careful guess' : 'worked out from your baseline'}. You should finish each set with about 2 reps left. Adjust it if it feels wrong.</p>` : ''}
     ${warm.length ? `<p><strong>Warm up first:</strong> ${warm.map((x) => `${x.w} lb for ${x.reps}`).join(', then ')}.</p>` : ''}
     <p><strong>${item.sets} sets of ${item.lo} to ${item.hi} reps${ex.each ? `, ${ex.each}` : ''}</strong></p>
@@ -279,7 +283,7 @@ function workoutScreen() {
     <div class="actions">
       <button class="main" data-act="${last ? 'finish' : 'go'}" data-v="1">${last ? 'Finish workout' : `Next: ${EXERCISES[a.items[a.at + 1].id].name}`}</button>
       ${a.at ? '<button data-act="go" data-v="-1">Back</button>' : ''}</div>
-    <h2>How to do it</h2>${cues(item.id)}`;
+    <h2>Form tips</h2>${cues(item.id)}`;
 }
 
 function summaryScreen() {

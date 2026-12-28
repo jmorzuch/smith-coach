@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as P from '../js/program.js';
+import { GUIDE, LIMBS, bend } from '../js/guide.js';
 
 const settings = structuredClone(P.DEFAULT_SETTINGS);
 const smith = P.loadsFor('smith', settings);
@@ -33,7 +34,7 @@ test('every equipment setup gives a valid plan with no repeated lift in a day', 
       assert.equal(new Set(items.map((i) => i.id)).size, items.length);
       for (const i of items) {
         const ex = P.EXERCISES[i.id];
-        assert.ok(P.loadsFor(ex.kind, st.settings).includes(i.w), `${i.id} ${i.w}`);
+        assert.ok(P.loadsFor(ex.kind, st.settings, ex.both).includes(i.w), `${i.id} ${i.w}`);
         if (ex.kind === 'smith' && i.w > 31) assert.ok(i.w < maxes[ex.base]);
         if (cables === 'none') assert.equal(ex.kind, 'smith');
       }
@@ -86,4 +87,28 @@ test('week 6 is lighter with fewer sets', () => {
   const normal = P.prescribe(0, st).items[0];
   const light = P.prescribe(0, { ...st, week: 6 }).items[0];
   assert.ok(light.w < normal.w && light.sets < normal.sets);
+});
+
+test('two-trainer lifts only use weights with a matching pair of plates', () => {
+  assert.deepEqual(P.loadsFor('cable', { ...settings, plates: { 10: 2, 5: 1 } }, true), [10]);
+});
+
+test('every exercise has a picture with possible poses and setup steps', () => {
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  assert.deepEqual(Object.keys(GUIDE).sort(), Object.keys(P.EXERCISES).sort());
+  for (const [id, g] of Object.entries(GUIDE)) {
+    assert.ok(g.frames.length === 2 && g.setup.length >= 3, id);
+    // A Smith bar only moves straight up and down.
+    if (g.frames[0].bar) assert.equal(g.frames[0].bar[0], g.frames[1].bar[0], id);
+    for (const f of g.frames) {
+      const arms = f.hands ? [[[83, 50], f.hands[0]], [[117, 50], f.hands[1]]] : [[f.shoulder, f.hand || f.bar]];
+      for (const [a, b] of arms) assert.ok(dist(a, b) <= 58.5, `${id} arm ${dist(a, b)}`);
+      if (f.hands) continue;
+      const torso = dist(f.shoulder, f.hip);
+      assert.ok(torso > 47 && torso < 55, `${id} torso ${torso}`);
+      for (const foot of [f.ankle, f.back].filter(Boolean)) assert.ok(dist(f.hip, foot) <= 84.5, `${id} leg`);
+      if (!f.knee) assert.ok(bend(f.hip, f.ankle, LIMBS.leg, -1)[1] < 188, id);
+      if (g.stop && !g.labels.includes('Start')) assert.ok(Math.max(...g.frames.map((x) => x.bar[1])) < g.stop, `${id} stop`);
+    }
+  }
 });

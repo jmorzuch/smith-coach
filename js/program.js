@@ -13,25 +13,25 @@ export const DEFAULT_SETTINGS = {
 // base: the baseline test a lift's first weight is worked out from; ratio: its share of that.
 export const EXERCISES = {
   bench: { name: 'Smith bench press', muscle: 'Chest', kind: 'smith', base: 'bench', ratio: 1, inc: 5, rest: 150,
-    cues: ['Bar path meets your lower chest.', 'Squeeze your shoulder blades together and keep your feet planted.', 'Set the safety stops just below chest height.'] },
+    cues: ['Bar path meets your lower chest.', 'Squeeze your shoulder blades together and keep your feet planted.'] },
   floorPress: { name: 'Smith floor press', muscle: 'Chest', kind: 'smith', base: 'bench', ratio: 1, inc: 5, rest: 150,
-    cues: ['Lie on the floor with the bar over your lower chest.', 'Lower until your upper arms touch down, pause, then press.', 'Set the stops so the bar can never reach your chest.'] },
+    cues: ['Lie on the floor with the bar over your lower chest.', 'Lower until your upper arms touch down, pause, then press.'] },
   incline: { name: 'Smith incline press', muscle: 'Upper chest', kind: 'smith', base: 'bench', ratio: 0.8, inc: 5, rest: 120,
-    cues: ['Set the bench to about 30 degrees.', 'Lower the bar to your upper chest.', 'Set the stops just below chest height.'] },
+    cues: ['Lower the bar to your upper chest.'] },
   closeGrip: { name: 'Smith close-grip bench', muscle: 'Chest and triceps', kind: 'smith', base: 'bench', ratio: 0.8, inc: 5, rest: 120,
-    cues: ['Hands at shoulder width, no narrower.', 'Keep your elbows close to your ribs.', 'Set the stops just below chest height.'] },
+    cues: ['Hands at shoulder width, no narrower.', 'Keep your elbows close to your ribs.'] },
   closeFloor: { name: 'Smith close-grip floor press', muscle: 'Chest and triceps', kind: 'smith', base: 'bench', ratio: 0.8, inc: 5, rest: 120,
-    cues: ['Hands at shoulder width.', 'Pause when your upper arms touch the floor.', 'Set the stops so the bar can never reach your chest.'] },
+    cues: ['Hands at shoulder width.', 'Pause when your upper arms touch the floor.'] },
   ohp: { name: 'Smith seated shoulder press', muscle: 'Shoulders', kind: 'smith', base: 'ohp', ratio: 1, inc: 5, rest: 150,
-    cues: ['Set the bench nearly upright.', 'Lower the bar to chin height just in front of your face.', 'Set the stops at chin height.'] },
+    cues: ['Keep your back against the pad.', 'Lower the bar to chin height just in front of your face.'] },
   kneelPress: { name: 'Smith kneeling shoulder press', muscle: 'Shoulders', kind: 'smith', base: 'ohp', ratio: 1, inc: 5, rest: 150,
-    cues: ['Kneel tall and squeeze your glutes so your back stays flat.', 'Lower the bar to chin height just in front of your face.', 'Set the stops at chin height.'] },
+    cues: ['Kneel tall and squeeze your glutes so your back stays flat.', 'Lower the bar to chin height just in front of your face.'] },
   squat: { name: 'Smith squat', muscle: 'Quads', kind: 'smith', base: 'squat', ratio: 1, inc: 10, rest: 180,
-    cues: ['Feet a few inches in front of the bar.', 'Sit down between your hips and let your knees travel forward.', 'Set the stops just below your lowest position.'] },
+    cues: ['Feet a few inches in front of the bar.', 'Sit down between your hips and let your knees travel forward.'] },
   frontSquat: { name: 'Smith front squat', muscle: 'Quads', kind: 'smith', base: 'squat', ratio: 0.65, inc: 5, rest: 150,
-    cues: ['Rest the bar on the front of your shoulders with arms crossed.', 'Keep your elbows high and chest tall.', 'Set the stops just below your lowest position.'] },
+    cues: ['Rest the bar on the front of your shoulders with arms crossed.', 'Keep your elbows high and chest tall.'] },
   heelSquat: { name: 'Smith heels-up squat', muscle: 'Quads', kind: 'smith', base: 'squat', ratio: 0.6, inc: 5, rest: 120,
-    cues: ['Heels on a pair of small plates or a wedge, feet close together.', 'Stay upright and go as deep as you can control.', 'Set the stops just below your lowest position.'] },
+    cues: ['Heels on a pair of small plates or a wedge, feet close together.', 'Stay upright and go as deep as you can control.'] },
   splitSquat: { name: 'Smith split squat', muscle: 'Quads', kind: 'smith', base: 'squat', ratio: 0.35, inc: 5, rest: 90, each: 'each leg',
     cues: ['Step one foot forward and one back, then drop straight down.', 'Keep most of your weight on the front foot.', 'Do all reps on one leg, then switch. That is one set.'] },
   rdl: { name: 'Smith Romanian deadlift', muscle: 'Hamstrings', kind: 'smith', base: 'squat', ratio: 0.65, inc: 10, rest: 120,
@@ -45,13 +45,13 @@ export const EXERCISES = {
   highRow: { name: 'Smith high row', muscle: 'Rear delts', kind: 'smith', base: 'bench', ratio: 0.45, inc: 5, rest: 90,
     cues: ['Hinge forward and take a wide grip.', 'Pull to your upper chest with elbows flared.', 'Pause for a second at the top.'] },
   lateral: { name: 'Cable lateral raise', muscle: 'Side delts', kind: 'cable', base: 'ohp', ratio: 0.1, inc: 5, rest: 60, each: 'each arm',
-    cues: ['Pulley at the bottom, handle in the far hand.', 'Lead with your elbow and stop at shoulder height.', 'Do both arms. That is one set.'] },
+    cues: ['Start with your hand in front of your thigh.', 'Lead with your elbow and stop at shoulder height.', 'Do both arms. That is one set.'] },
   facePull: { name: 'Cable face pull', muscle: 'Rear delts', kind: 'cable', base: 'ohp', ratio: 0.25, inc: 5, rest: 60,
-    cues: ['Pulley at face height.', 'Pull toward your forehead with elbows high.', 'Finish with your knuckles pointing behind you.'] },
+    cues: ['Pull toward your forehead with elbows high.', 'Finish with your knuckles pointing behind you.'] },
   fly: { name: 'Cable chest fly', muscle: 'Chest', kind: 'cable', base: 'bench', ratio: 0.1, inc: 5, rest: 75, both: true,
-    cues: ['Both pulleys at chest height; step forward.', 'Keep a soft bend in your elbows.', 'Squeeze your hands together in front of your chest.'] },
-  cableCurl: { name: 'Cable curl', muscle: 'Biceps', kind: 'cable', base: 'curl', ratio: 0.25, inc: 5, rest: 60, each: 'each arm',
-    cues: ['Pulley at the bottom; face away with your arm slightly behind you.', 'Keep your elbow still.', 'Do both arms. That is one set.'] },
+    cues: ['Keep a soft bend in your elbows.', 'Squeeze your hands together in front of your chest.'] },
+  cableCurl: { name: 'Cable curl', muscle: 'Biceps', kind: 'cable', base: 'curl', ratio: 0.25, inc: 5, rest: 60, both: true,
+    cues: ['Curl both arms together, starting with your hands slightly behind you.', 'Keep your elbows still.', 'Lower for a slow count of three.'] },
 };
 
 const s = (id, sets, lo, hi) => ({ id, sets, lo, hi });
@@ -131,9 +131,14 @@ export function platesFor(total, settings) {
   return sideOptions(settings.plates).get((total - settings.barWeight) / 2) || [];
 }
 
-export function loadsFor(kind, settings) {
+// both: the lift uses the two cable trainers at once, so every plate is needed twice.
+export function loadsFor(kind, settings, both = false) {
   if (kind === 'cable') {
     if (settings.cables === 'stack') return Array.from({ length: 17 }, (_, i) => (i + 1) * 10);
+    if (both) {
+      const pairs = [...sideOptions(settings.plates).keys()].filter((x) => x >= 5 && x <= 100).sort((a, b) => a - b);
+      if (pairs.length) return pairs;
+    }
     return Array.from({ length: 20 }, (_, i) => (i + 1) * 5);
   }
   return [...sideOptions(settings.plates).keys()].map((x) => settings.barWeight + 2 * x).sort((a, b) => a - b);
@@ -205,7 +210,7 @@ export function prescribe(dayIndex, state) {
     name: day.name,
     deload,
     items: day.slots.map((slot) => {
-      const loads = loadsFor(EXERCISES[slot.id].kind, settings);
+      const loads = loadsFor(EXERCISES[slot.id].kind, settings, EXERCISES[slot.id].both);
       const saved = lifts[slotKey(slot)];
       const full = saved ? snap(loads, saved.w) : startWeight(slot, maxes, loads);
       return {

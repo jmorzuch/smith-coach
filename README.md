@@ -12,7 +12,7 @@ No build step and no server. Workouts are saved in your browser, so download a b
 - **Go down about 10%:** after two short workouts in a row, or one that is far short.
 - **Every 6th week** is lighter, with one fewer set per lift.
 
-Exercises, days and starting ratios are at the top of `js/program.js`.
+Exercises, days and starting ratios are at the top of `js/program.js`. The exercise pictures and setup steps are in `js/guide.js`.
 
 ## Run and test
 
