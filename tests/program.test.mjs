@@ -27,8 +27,8 @@ test('every load is buildable from plates owned', () => {
 });
 
 test('every equipment setup gives a valid plan with no repeated lift in a day', () => {
-  for (const days of [3, 4]) for (const bench of ['adjustable', 'flat', 'none']) for (const cables of ['plates', 'stack', 'none']) {
-    const st = { settings: { ...settings, days, bench, cables }, maxes, lifts: {}, week: 1 };
+  for (const days of [3, 4]) for (const bench of ['adjustable', 'flat', 'none']) for (const cables of ['plates', 'stack', 'none']) for (const dumbbells of ['none', '552', '1090']) {
+    const st = { settings: { ...settings, days, bench, cables, dumbbells }, maxes, lifts: {}, week: 1 };
     for (let d = 0; d < days; d++) {
       const { items } = P.prescribe(d, st);
       assert.equal(new Set(items.map((i) => i.id)).size, items.length);
@@ -36,7 +36,8 @@ test('every equipment setup gives a valid plan with no repeated lift in a day', 
         const ex = P.EXERCISES[i.id];
         assert.ok(P.loadsFor(ex.kind, st.settings, ex.both).includes(i.w), `${i.id} ${i.w}`);
         if (ex.kind === 'smith' && i.w > 31) assert.ok(i.w < maxes[ex.base]);
-        if (cables === 'none') assert.equal(ex.kind, 'smith');
+        if (cables === 'none') assert.notEqual(ex.kind, 'cable');
+        if (dumbbells === 'none') assert.notEqual(ex.kind, 'dumbbell');
       }
     }
   }
@@ -111,4 +112,15 @@ test('every exercise has a picture with possible poses and setup steps', () => {
       if (g.stop && !g.labels.includes('Start')) assert.ok(Math.max(...g.frames.map((x) => x.bar[1])) < g.stop, `${id} stop`);
     }
   }
+});
+
+test('dumbbells join the plan, and strong lifters keep the Smith bench', () => {
+  const st = { settings: { ...settings, dumbbells: '552' }, maxes, lifts: {}, week: 1 };
+  const ids = (x) => [0, 1, 2, 3].flatMap((d) => P.prescribe(d, x).items.map((i) => i.id));
+  for (const id of ['dbLateral', 'dbPress', 'hammerCurl', 'lateral', 'cableCurl', 'fly', 'facePull']) assert.ok(ids(st).includes(id), id);
+  assert.equal(P.DUMBBELLS[552].length, 15);
+  assert.equal(P.DUMBBELLS[1090].at(-1), 90);
+  const strong = { ...st, maxes: { ...maxes, bench: 300 } };
+  assert.ok(!ids(strong).includes('dbPress'));
+  assert.ok(ids({ ...strong, settings: { ...settings, dumbbells: '1090' } }).includes('dbPress'));
 });

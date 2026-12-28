@@ -1,6 +1,6 @@
 # Smith Coach
 
-A workout web app for a Major Fitness B52 Smith machine and a 300 lb plate set. It tests your baseline on four lifts, then gives you the exercises, sets, reps and weight for each workout. The focus is chest, shoulders, biceps and quads, with some back and hamstring work for balance.
+A workout web app for a Major Fitness B52 Smith machine and a 300 lb plate set, with optional Bowflex 552 or 1090 dumbbells. It tests your baseline on four lifts, then gives you the exercises, sets, reps and weight for each workout. The focus is chest, shoulders, biceps and quads, with some back and hamstring work for balance.
 
 No build step and no server. Workouts are saved in your browser, so download a backup from Settings now and then.
 

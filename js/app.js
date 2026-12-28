@@ -37,6 +37,7 @@ function clean(raw) {
   st.barWeight = num(from.barWeight, 0, 60, 31);
   st.bench = pick(from.bench, ['adjustable', 'flat', 'none'], 'adjustable');
   st.cables = pick(from.cables, ['plates', 'stack', 'none'], 'plates');
+  st.dumbbells = pick(String(from.dumbbells), ['552', '1090'], 'none');
   for (const p of PLATE_SIZES) st.plates[p] = Math.floor(num(from.plates?.[p], 0, 20, 0));
   out.ready = !!raw.ready;
   for (const t of TESTS) {
@@ -107,6 +108,7 @@ const dateText = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday:
 
 function loadNote(id, w) {
   const ex = EXERCISES[id];
+  if (ex.kind === 'dumbbell') return `${w} lb in each hand`;
   if (ex.kind === 'cable') {
     if (ex.both) return `${w} lb on each pulley`;
     return ex.each ? `${w} lb on one pulley, ${ex.each}` : `${w} lb on one pulley`;
@@ -180,6 +182,11 @@ function equipmentFields() {
     </fieldset>
     <fieldset><legend>Cables</legend><div class="choices">
       ${choice('cables', 'plates', st.cables, 'Load with plates')}${choice('cables', 'stack', st.cables, 'Weight stacks')}${choice('cables', 'none', st.cables, 'Skip cables')}</div>
+    </fieldset>
+    <fieldset><legend>Bowflex dumbbells</legend><div class="choices">
+      ${choice('dumbbells', 'none', st.dumbbells, 'None')}${choice('dumbbells', '552', st.dumbbells, '552<br><span class="small">5 to 52.5 lb</span>')}${choice('dumbbells', '1090', st.dumbbells, '1090<br><span class="small">10 to 90 lb</span>')}</div>
+      <p class="note small"><strong>Check for the recall first.</strong> About 3.8 million Bowflex 552 and 1090 dumbbells were recalled in June 2025 because plates can fall off the handle. If yours are included, stop using them and leave this on None.
+      <a href="https://www.cpsc.gov/Recalls/2025/Johnson-Health-Tech-Trading-Recalls-BowFlex-Adjustable-Dumbbells-Due-to-Impact-Hazard-Including-3-7-Million-Sold-by-Nautilus-Inc" target="_blank" rel="noopener">See the official recall notice</a></p>
     </fieldset>
     <fieldset><legend>Workouts a week</legend><div class="choices two">
       ${choice('days', 3, st.days, '3 days')}${choice('days', 4, st.days, '4 days')}</div>
@@ -270,7 +277,7 @@ function workoutScreen() {
     <div class="dots" aria-hidden="true">${a.items.map((i, n) => `<i class="${n <= a.at ? 'on' : ''}"></i>`).join('')}</div>
     <div class="lift">${loadPanel(item.id, item.w, 'load')}</div>
     ${guide(item.id, ex.name)}
-    ${item.isNew ? `<p class="note small">First time at this lift, so the weight is ${ex.kind === 'cable' ? 'a careful guess' : 'worked out from your baseline'}. You should finish each set with about 2 reps left. Adjust it if it feels wrong.</p>` : ''}
+    ${item.isNew ? `<p class="note small">First time at this lift, so the weight is ${ex.kind === 'smith' ? 'worked out from your baseline' : 'a careful guess'}. You should finish each set with about 2 reps left. Adjust it if it feels wrong.</p>` : ''}
     ${warm.length ? `<p><strong>Warm up first:</strong> ${warm.map((x) => `${x.w} lb for ${x.reps}`).join(', then ')}.</p>` : ''}
     <p><strong>${item.sets} sets of ${item.lo} to ${item.hi} reps${ex.each ? `, ${ex.each}` : ''}</strong></p>
     ${item.log.map((x, n) => `<div class="set ${x.done ? 'done' : ''}"><span>Set ${n + 1}</span>
@@ -465,6 +472,7 @@ const actions = {
     // Plate loads and stack loads do not feel the same, so cable lifts start over.
     for (const k of Object.keys(state.lifts)) if (EXERCISES[k.split(':')[0]].kind === 'cable') delete state.lifts[k];
   },
+  dumbbells: (v) => { state.settings.dumbbells = v; },
   days: (v) => {
     if (+v === state.settings.days) return;
     state.settings.days = +v;

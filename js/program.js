@@ -8,6 +8,13 @@ export const DEFAULT_SETTINGS = {
   plates: { 45: 4, 35: 0, 25: 2, 10: 4, 5: 4, 2.5: 4 }, // 300 lb in total
   bench: 'adjustable', // adjustable | flat | none
   cables: 'plates', // plates | stack | none
+  dumbbells: 'none', // none | 552 | 1090 (Bowflex SelectTech); off until chosen, because both were recalled in 2025
+};
+
+// Weight settings per dumbbell.
+export const DUMBBELLS = {
+  552: [5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 30, 35, 40, 45, 50, 52.5],
+  1090: Array.from({ length: 17 }, (_, i) => 10 + i * 5),
 };
 
 // base: the baseline test a lift's first weight is worked out from; ratio: its share of that.
@@ -52,21 +59,30 @@ export const EXERCISES = {
     cues: ['Keep a soft bend in your elbows.', 'Squeeze your hands together in front of your chest.'] },
   cableCurl: { name: 'Cable curl', muscle: 'Biceps', kind: 'cable', base: 'curl', ratio: 0.25, inc: 5, rest: 60, both: true,
     cues: ['Curl both arms together, starting with your hands slightly behind you.', 'Keep your elbows still.', 'Lower for a slow count of three.'] },
+  dbPress: { name: 'Dumbbell bench press', muscle: 'Chest', kind: 'dumbbell', base: 'bench', ratio: 0.35, inc: 5, rest: 120,
+    cues: ['Lower the dumbbells beside your chest, elbows at about 45 degrees.', 'Press up until they nearly touch.', 'Put them down gently after the set. Never drop them.'] },
+  dbFloorPress: { name: 'Dumbbell floor press', muscle: 'Chest', kind: 'dumbbell', base: 'bench', ratio: 0.35, inc: 5, rest: 120,
+    cues: ['Lower until your upper arms touch the floor, then pause.', 'Press up until the dumbbells nearly touch.', 'Put them down gently after the set. Never drop them.'] },
+  dbLateral: { name: 'Dumbbell lateral raise', muscle: 'Side delts', kind: 'dumbbell', base: 'ohp', ratio: 0.13, inc: 2.5, rest: 60,
+    cues: ['Lead with your elbows and stop at shoulder height.', 'Keep a soft bend in your elbows.', 'Lower slowly; no swinging.'] },
+  hammerCurl: { name: 'Dumbbell hammer curl', muscle: 'Biceps and forearms', kind: 'dumbbell', base: 'curl', ratio: 0.38, inc: 2.5, rest: 75,
+    cues: ['Palms face each other the whole way.', 'Keep your elbows at your sides.', 'Lower for a slow count of three.'] },
 };
 
-const s = (id, sets, lo, hi) => ({ id, sets, lo, hi });
+// db: the dumbbell lift that takes this slot when the user has dumbbells.
+const s = (id, sets, lo, hi, db) => ({ id, sets, lo, hi, db });
 
 const PROGRAMS = {
   4: [
     { name: 'Chest and biceps', slots: [s('bench', 4, 5, 8), s('incline', 3, 8, 12), s('row', 3, 8, 12), s('dragCurl', 3, 8, 12), s('fly', 2, 12, 15)] },
     { name: 'Quads', slots: [s('squat', 4, 5, 8), s('splitSquat', 3, 8, 12), s('heelSquat', 3, 10, 15), s('rdl', 3, 8, 12)] },
-    { name: 'Shoulders and biceps', slots: [s('ohp', 4, 5, 8), s('closeGrip', 3, 8, 12), s('lateral', 3, 12, 15), s('facePull', 3, 12, 15), s('cableCurl', 3, 10, 15)] },
-    { name: 'Quads and upper body', slots: [s('frontSquat', 4, 8, 12), s('bench', 3, 8, 12), s('row', 3, 8, 12), s('dragCurl', 3, 8, 12), s('lateral', 3, 12, 15)] },
+    { name: 'Shoulders and biceps', slots: [s('ohp', 4, 5, 8), s('closeGrip', 3, 8, 12), s('lateral', 3, 12, 15, 'dbLateral'), s('facePull', 3, 12, 15), s('cableCurl', 3, 10, 15)] },
+    { name: 'Quads and upper body', slots: [s('frontSquat', 4, 8, 12), s('bench', 3, 8, 12, 'dbPress'), s('row', 3, 8, 12), s('dragCurl', 3, 8, 12, 'hammerCurl'), s('lateral', 3, 12, 15)] },
   ],
   3: [
     { name: 'Chest and biceps', slots: [s('bench', 4, 5, 8), s('incline', 3, 8, 12), s('row', 3, 8, 12), s('dragCurl', 3, 8, 12), s('fly', 2, 12, 15)] },
-    { name: 'Quads and shoulders', slots: [s('squat', 4, 5, 8), s('ohp', 4, 5, 8), s('splitSquat', 3, 8, 12), s('rdl', 2, 8, 12), s('lateral', 3, 12, 15)] },
-    { name: 'Full upper body and quads', slots: [s('frontSquat', 4, 8, 12), s('bench', 3, 8, 12), s('facePull', 3, 12, 15), s('lateral', 2, 12, 15), s('cableCurl', 3, 10, 15)] },
+    { name: 'Quads and shoulders', slots: [s('squat', 4, 5, 8), s('ohp', 4, 5, 8), s('splitSquat', 3, 8, 12), s('rdl', 2, 8, 12), s('lateral', 3, 12, 15, 'dbLateral')] },
+    { name: 'Full upper body and quads', slots: [s('frontSquat', 4, 8, 12), s('bench', 3, 8, 12, 'dbPress'), s('facePull', 3, 12, 15), s('lateral', 2, 12, 15), s('cableCurl', 3, 10, 15, 'hammerCurl')] },
   ],
 };
 
@@ -77,7 +93,7 @@ export const DELOAD_EVERY = 6;
 // Swap lifts that need equipment the user does not have.
 export function resolve(id, settings) {
   if (settings.bench === 'none') {
-    const swap = { bench: 'floorPress', incline: 'closeFloor', closeGrip: 'closeFloor', ohp: 'kneelPress' }[id];
+    const swap = { bench: 'floorPress', incline: 'closeFloor', closeGrip: 'closeFloor', ohp: 'kneelPress', dbPress: 'dbFloorPress' }[id];
     if (swap) return swap;
   }
   if (settings.bench === 'flat') {
@@ -86,6 +102,8 @@ export function resolve(id, settings) {
     if (swap) return swap;
   }
   if (settings.cables === 'none') {
+    const free = settings.dumbbells !== 'none' && { lateral: 'dbLateral', cableCurl: 'hammerCurl' }[id];
+    if (free) return free;
     const swap = { lateral: 'uprightRow', facePull: 'highRow', cableCurl: 'dragCurl' }[id];
     if (swap) return swap;
     if (id === 'fly') return null;
@@ -95,15 +113,23 @@ export function resolve(id, settings) {
 
 export const testExercise = (test, settings) => resolve(test === 'curl' ? 'dragCurl' : test, settings);
 
-export function getDays(settings) {
+// Uses the dumbbell lift unless the dumbbells are too light to challenge this lifter.
+function pickLift({ id, lo, hi, db }, settings, maxes) {
+  const loads = db && DUMBBELLS[settings.dumbbells];
+  if (!loads) return id;
+  const ex = EXERCISES[db];
+  return targetWeight({ id: db, lo, hi }, maxes) > loads[loads.length - 1] + ex.inc ? id : db;
+}
+
+export function getDays(settings, maxes = {}) {
   return PROGRAMS[settings.days].map((day) => {
     const slots = [];
     for (const slot of day.slots) {
-      const id = resolve(slot.id, settings);
+      const id = resolve(pickLift(slot, settings, maxes), settings);
       if (!id) continue;
       const twin = slots.find((x) => x.id === id);
       if (twin) twin.sets += 1;
-      else slots.push({ ...slot, id });
+      else slots.push({ id, sets: slot.sets, lo: slot.lo, hi: slot.hi });
     }
     return { name: day.name, slots };
   });
@@ -133,6 +159,7 @@ export function platesFor(total, settings) {
 
 // both: the lift uses the two cable trainers at once, so every plate is needed twice.
 export function loadsFor(kind, settings, both = false) {
+  if (kind === 'dumbbell') return DUMBBELLS[settings.dumbbells] || DUMBBELLS[552];
   if (kind === 'cable') {
     if (settings.cables === 'stack') return Array.from({ length: 17 }, (_, i) => (i + 1) * 10);
     if (both) {
@@ -194,18 +221,19 @@ function testMax(sets) {
 export const slotKey = (slot) => `${slot.id}:${slot.lo}-${slot.hi}`;
 
 // First weight for a lift: mid-range reps with two left in the tank.
-export function startWeight(slot, maxes, loads) {
+function targetWeight(slot, maxes) {
   const ex = EXERCISES[slot.id];
   const reps = (slot.lo + slot.hi) / 2 + 2;
-  return snap(loads, ((maxes[ex.base] || 0) * ex.ratio) / (1 + reps / 30));
+  return ((maxes[ex.base] || 0) * ex.ratio) / (1 + reps / 30);
 }
+export const startWeight = (slot, maxes, loads) => snap(loads, targetWeight(slot, maxes));
 
 export const isDeload = (week) => week % DELOAD_EVERY === 0;
 
 export function prescribe(dayIndex, state) {
   const { settings, maxes, lifts, week } = state;
   const deload = isDeload(week);
-  const day = getDays(settings)[dayIndex];
+  const day = getDays(settings, maxes)[dayIndex];
   return {
     name: day.name,
     deload,

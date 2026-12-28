@@ -30,6 +30,7 @@ button { cursor: pointer; border: 0; border-radius: .5rem; min-height: 3rem; pad
 button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
 .main { background: var(--main); color: var(--on-main); width: 100%; min-height: 3.5rem; font-size: 1.125rem; }
+a { color: var(--main); }
 .link { background: none; color: var(--main); padding: .5rem 0; text-align: left; }
 .danger { color: var(--down); }
 .row { display: flex; gap: .5rem; align-items: center; }

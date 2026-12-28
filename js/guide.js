@@ -94,10 +94,29 @@ export const GUIDE = {
     frames: [{ shoulder: [104, 48], hip: [102, 99], ankle: [104, 182], elbow: [93, 76], hand: [84, 102], column: 20, pulley: 176 },
       { shoulder: [104, 48], hip: [102, 99], ankle: [104, 182], elbow: [93, 76], hand: [113, 57], column: 20, pulley: 176 }],
     setup: [['Trainers', 'Both sides. Stand in the middle, facing away, one step forward'], ['Pulleys', 'Both at the lowest position'], ['Handles', 'One single handle on each side']] },
+  dbPress: { bench: 'flat', labels: ['Top', 'Bottom'],
+    frames: [{ ...lying, hand: [66, 78], dumbbell: 'end' }, { ...lying, hand: [76, 122], dumbbell: 'end' }],
+    setup: [['Bench', 'Flat, clear of the Smith bar'], ['Dumbbells', 'Set both to the weight shown, then check that every plate is locked'], ['Start', 'Sit with them on your thighs, then lie back']] },
+  dbFloorPress: { labels: ['Top', 'Bottom'],
+    frames: [{ ...onFloor, hand: [66, 122], dumbbell: 'end' }, { ...onFloor, hand: [78, 160], dumbbell: 'end' }],
+    setup: [['Floor', 'Lie on a mat, knees bent'], ['Dumbbells', 'Set both to the weight shown, then check that every plate is locked'], ['Start', 'Roll back with them held close to your chest']] },
+  dbLateral: { labels: ['Start', 'Finish'],
+    frames: [{ ...front, hands: [[70, 105], [130, 105]], dumbbell: 'end' }, { ...front, hands: [[27, 56], [173, 56]], dumbbell: 'end' }],
+    setup: [['Feet', 'Hip width, clear of the machine'], ['Dumbbells', 'Set both to the weight shown, then check that every plate is locked'], ['Grip', 'Palms facing your sides']] },
+  hammerCurl: { labels: ['Start', 'Finish'],
+    frames: [{ shoulder: [82, 47], hip: [80, 99], ankle: [82, 182], elbow: [80, 77], hand: [88, 104], dumbbell: 'side' },
+      { shoulder: [82, 47], hip: [80, 99], ankle: [82, 182], elbow: [80, 77], hand: [99, 57], dumbbell: 'side' }],
+    setup: [['Feet', 'Hip width, clear of the machine'], ['Dumbbells', 'Set both to the weight shown, then check that every plate is locked'], ['Grip', 'Palms facing each other']] },
 };
 
 const pts = (list) => list.map((p) => p.map((n) => Math.round(n * 10) / 10).join(',')).join(' ');
 const limb = (cls, ...joints) => `<polyline class="${cls}" points="${pts(joints)}"/>`;
+// kind: 'end' looks along the handle; 'side' shows it lying across the palm.
+function dumbbell(kind, [x, y], elbow) {
+  if (kind === 'end') return `<circle class="disc" cx="${x}" cy="${y}" r="12"/>`;
+  const turn = Math.round((Math.atan2(y - elbow[1], x - elbow[0]) * 180) / Math.PI - 90);
+  return `<g transform="translate(${x} ${y}) rotate(${turn})"><path class="bar-line" d="M-12 0H12"/><rect class="disc" x="-20" y="-10" width="10" height="20" rx="2"/><rect class="disc" x="10" y="-10" width="10" height="20" rx="2"/></g>`;
+}
 const foot = ([x, y]) => limb('leg', [x, y], [x + 13, y + 1]);
 
 function column(x, pulley) {
@@ -124,6 +143,7 @@ function sideFrame(f, g) {
   out += limb('leg', f.hip, knee, f.ankle) + (f.knee ? '' : foot(f.ankle));
   out += limb('torso', f.shoulder, f.hip) + `<circle class="head" cx="${head[0]}" cy="${head[1]}" r="11"/>`;
   if (f.column) out += `<path class="cable" d="M${f.column} ${f.pulley}L${hand[0]} ${hand[1]}"/>`;
+  if (f.dumbbell) out += dumbbell(f.dumbbell, hand, elbow);
   if (f.bar) out += `<circle class="disc" cx="${f.bar[0]}" cy="${f.bar[1]}" r="19"/>`;
   out += limb('arm', f.shoulder, elbow, hand);
   if (f.bar) out += `<circle class="grip" cx="${f.bar[0]}" cy="${f.bar[1]}" r="5"/>`;
@@ -143,6 +163,7 @@ function frontFrame(f) {
   if (f.barY) {
     out += `<path class="bar-line" d="M8 ${f.barY}H192"/><rect class="disc" x="8" y="${f.barY - 19}" width="9" height="38" rx="2"/><rect class="disc" x="183" y="${f.barY - 19}" width="9" height="38" rx="2"/>`;
   }
+  if (f.dumbbell) f.hands.forEach((h) => { out += dumbbell(f.dumbbell, h); });
   f.hands.forEach((h, i) => {
     const raised = f.barY ? -1 : 1;
     out += limb('arm', shoulders[i], bend(shoulders[i], h, LIMBS.arm, i ? raised * (h[0] > 117 ? 1 : -1) : -raised * (h[0] < 83 ? 1 : -1)), h);

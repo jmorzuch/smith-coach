@@ -1,5 +1,5 @@
 // Network first, so updates show up at once; the saved copy is used when the garage has no signal.
-const CACHE = 'smith-coach-v2';
+const CACHE = 'smith-coach-v3';
 const FILES = ['./', 'index.html', 'css/styles.css', 'js/app.js', 'js/program.js', 'js/guide.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
