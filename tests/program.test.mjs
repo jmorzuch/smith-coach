@@ -1,0 +1,89 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as P from '../js/program.js';
+
+const settings = structuredClone(P.DEFAULT_SETTINGS);
+const smith = P.loadsFor('smith', settings);
+const maxes = { bench: 180, squat: 240, ohp: 110, curl: 80 };
+const item = { id: 'bench', sets: 3, lo: 8, hi: 12 };
+const log = (w, reps, effort = 'right') => ({ w, reps, effort });
+
+test('default plates total 300 lb and reach 331 lb with the bar', () => {
+  const sum = Object.entries(settings.plates).reduce((a, [k, n]) => a + k * n, 0);
+  assert.equal(sum, 300);
+  assert.equal(smith[0], 31);
+  assert.equal(smith.at(-1), 331);
+});
+
+test('every load is buildable from plates owned', () => {
+  for (const w of smith) {
+    const side = P.platesFor(w, settings);
+    assert.equal(settings.barWeight + 2 * side.reduce((a, b) => a + b, 0), w);
+    for (const size of P.PLATE_SIZES) {
+      assert.ok(side.filter((x) => x === size).length * 2 <= settings.plates[size]);
+    }
+  }
+});
+
+test('every equipment setup gives a valid plan with no repeated lift in a day', () => {
+  for (const days of [3, 4]) for (const bench of ['adjustable', 'flat', 'none']) for (const cables of ['plates', 'stack', 'none']) {
+    const st = { settings: { ...settings, days, bench, cables }, maxes, lifts: {}, week: 1 };
+    for (let d = 0; d < days; d++) {
+      const { items } = P.prescribe(d, st);
+      assert.equal(new Set(items.map((i) => i.id)).size, items.length);
+      for (const i of items) {
+        const ex = P.EXERCISES[i.id];
+        assert.ok(P.loadsFor(ex.kind, st.settings).includes(i.w), `${i.id} ${i.w}`);
+        if (ex.kind === 'smith' && i.w > 31) assert.ok(i.w < maxes[ex.base]);
+        if (cables === 'none') assert.equal(ex.kind, 'smith');
+      }
+    }
+  }
+});
+
+test('guided baseline lands near a simulated true max and always ends', () => {
+  for (const lift of P.TESTS) for (let real = 40; real <= (lift === 'curl' ? 180 : 400); real += 10) {
+    const sets = [];
+    let step = P.nextTest(lift, sets, smith);
+    while (!step.done) {
+      const can = Math.max(0, Math.floor(30 * (real / step.w - 1) + 1e-9));
+      const reps = Math.min(5, can);
+      const left = can - reps;
+      sets.push({ w: step.w, reps, feel: reps < 5 ? 'fail' : left >= 5 ? 'easy' : left >= 2 ? 'good' : 'hard' });
+      step = P.nextTest(lift, sets, smith);
+      assert.ok(sets.length <= 10);
+    }
+    assert.ok(Math.abs(step.max - real) / real < 0.13, `${lift} true ${real} got ${step.max} in ${sets.length}`);
+  }
+});
+
+test('a missed first set still gives a usable baseline', () => {
+  assert.equal(P.nextTest('ohp', [{ w: 31, reps: 0, feel: 'fail' }], smith).max, 28);
+});
+
+test('weight goes up only when all sets reach the top of the range', () => {
+  assert.equal(P.progress(item, log(101, [12, 12, 12]), 0, smith).w, 106);
+  assert.equal(P.progress(item, log(101, [12, 12, 12], 'easy'), 0, smith).w, 111);
+  assert.equal(P.progress(item, log(101, [12, 12, 11]), 0, smith).w, 101);
+  assert.equal(P.progress(item, log(101, [12, 12]), 0, smith).w, 101);
+});
+
+test('weight holds on one miss, drops on two or on a big miss', () => {
+  const once = P.progress(item, log(101, [9, 8, 7]), 0, smith);
+  assert.deepEqual([once.w, once.miss], [101, 1]);
+  assert.equal(P.progress(item, log(101, [9, 8, 7]), 1, smith).w, 86);
+  assert.equal(P.progress(item, log(101, [5, 4, 4]), 0, smith).w, 86);
+});
+
+test('limits: heaviest load, empty bar, skipped lift', () => {
+  assert.equal(P.progress(item, log(331, [12, 12, 12]), 0, smith).w, 331);
+  assert.equal(P.progress(item, log(31, [2, 2, 1]), 1, smith).w, 31);
+  assert.equal(P.progress(item, log(31, []), 0, smith), null);
+});
+
+test('week 6 is lighter with fewer sets', () => {
+  const st = { settings, maxes, lifts: {}, week: 5 };
+  const normal = P.prescribe(0, st).items[0];
+  const light = P.prescribe(0, { ...st, week: 6 }).items[0];
+  assert.ok(light.w < normal.w && light.sets < normal.sets);
+});
